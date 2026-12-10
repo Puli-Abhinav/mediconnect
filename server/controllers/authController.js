@@ -118,7 +118,7 @@ async function login(req, res, next) {
       });
     }
 
-    if (!user.isActive) {
+    if (user.isActive !== true) {
       return res.status(403).json({
         error: {
           code: 'ACCOUNT_DEACTIVATED',
@@ -157,7 +157,16 @@ async function me(req, res, next) {
       return res.status(401).json({
         error: {
           code: 'INVALID_TOKEN',
-          message: 'Invalid or expired authentication token',
+          message: 'Invalid or expired token',
+        },
+      });
+    }
+
+    if (user.isActive !== true) {
+      return res.status(403).json({
+        error: {
+          code: 'ACCOUNT_DEACTIVATED',
+          message: 'Account is deactivated',
         },
       });
     }
