@@ -5,7 +5,7 @@ function sendInvalidToken(res) {
   return res.status(401).json({
     error: {
       code: 'INVALID_TOKEN',
-      message: 'Invalid or expired authentication token',
+      message: 'Invalid or expired token',
     },
   });
 }
@@ -55,7 +55,7 @@ async function authenticate(req, res, next) {
       return sendInvalidToken(res);
     }
 
-    if (!user.isActive) {
+    if (user.isActive !== true) {
       return res.status(403).json({
         error: {
           code: 'ACCOUNT_DEACTIVATED',
@@ -69,7 +69,7 @@ async function authenticate(req, res, next) {
       name: user.name,
       email: user.email,
       role: user.role,
-      isActive: user.isActive,
+      isActive: true,
     };
 
     return next();
@@ -83,7 +83,12 @@ async function authenticate(req, res, next) {
  */
 function requireRole(...allowedRoles) {
   return (req, res, next) => {
-    if (!req.user || !allowedRoles.includes(req.user.role)) {
+    if (
+      !req.user ||
+      req.user.isActive === false ||
+      !req.user.role ||
+      !allowedRoles.includes(req.user.role)
+    ) {
       return res.status(403).json({
         error: {
           code: 'FORBIDDEN',
