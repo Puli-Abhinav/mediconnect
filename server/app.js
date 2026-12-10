@@ -1,6 +1,7 @@
 // Load Express to build the HTTP application without binding a network port here so tests can import it cleanly.
 const express = require('express');
 const authRoutes = require('./routes/auth');
+const departmentRoutes = require('./routes/departments');
 
 // Create the Express app instance separately from index.js so Supertest can test routes without starting a live server.
 const app = express();
@@ -13,6 +14,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/departments', departmentRoutes);
 
 // Handle malformed JSON request bodies and unexpected server errors with a consistent JSON shape.
 app.use((err, req, res, next) => {
