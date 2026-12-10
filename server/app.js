@@ -1,12 +1,39 @@
 // Load Express to build the HTTP application without binding a network port here so tests can import it cleanly.
 const express = require('express');
+const authRoutes = require('./routes/auth');
 
 // Create the Express app instance separately from index.js so Supertest can test routes without starting a live server.
 const app = express();
 
+app.use(express.json());
+
 // Expose a lightweight health-check endpoint so CI/CD pipelines and monitors can verify the service is responsive.
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
+});
+
+app.use('/api/auth', authRoutes);
+
+// Handle malformed JSON request bodies and unexpected server errors with a consistent JSON shape.
+app.use((err, req, res, next) => {
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    return res.status(400).json({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Malformed JSON request body',
+        details: [],
+      },
+    });
+  }
+
+  // Never log request bodies or passwords, and never expose stack traces or SQL details to clients.
+  console.error('Unhandled server error:', err && err.code ? err.code : 'INTERNAL_ERROR');
+  return res.status(500).json({
+    error: {
+      code: 'INTERNAL_ERROR',
+      message: 'An internal server error occurred',
+    },
+  });
 });
 
 // Export the configured app so index.js can start it and test suites can invoke it directly.
