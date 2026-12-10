@@ -1,5 +1,6 @@
 const { z } = require('zod');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const usersDb = require('../db/users');
 
 const BCRYPT_SALT_ROUNDS = 10;
@@ -22,6 +23,40 @@ const registerSchema = z.object({
     .max(72, 'Password must be at most 72 characters'),
 });
 
+const loginSchema = z.object({
+  email: z
+    .string({ error: 'Email is required' })
+    .trim()
+    .email('Invalid email format')
+    .toLowerCase(),
+  password: z
+    .string({ error: 'Password is required' })
+    .min(1, 'Password is required'),
+});
+
+function sendValidationError(res, zodError) {
+  return res.status(400).json({
+    error: {
+      code: 'VALIDATION_ERROR',
+      message: 'Validation failed',
+      details: zodError.issues.map((issue) => ({
+        field: issue.path.join('.'),
+        message: issue.message,
+      })),
+    },
+  });
+}
+
+function toPublicUser(user) {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    createdAt: user.createdAt,
+  };
+}
+
 /**
  * Handle POST /api/auth/register to create a new PATIENT account.
  */
@@ -29,16 +64,7 @@ async function register(req, res, next) {
   try {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'Validation failed',
-          details: parsed.error.issues.map((issue) => ({
-            field: issue.path.join('.'),
-            message: issue.message,
-          })),
-        },
-      });
+      return sendValidationError(res, parsed.error);
     }
 
     const { name, email, password } = parsed.data;
@@ -60,6 +86,92 @@ async function register(req, res, next) {
   }
 }
 
+/**
+ * Handle POST /api/auth/login to authenticate a user and issue a short-lived JWT.
+ */
+async function login(req, res, next) {
+  try {
+    const parsed = loginSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return sendValidationError(res, parsed.error);
+    }
+
+    const { email, password } = parsed.data;
+    const user = await usersDb.findUserByEmail(email);
+
+    if (!user) {
+      return res.status(401).json({
+        error: {
+          code: 'INVALID_CREDENTIALS',
+          message: 'Invalid email or password',
+        },
+      });
+    }
+
+    const passwordMatches = await bcrypt.compare(password, user.passwordHash);
+    if (!passwordMatches) {
+      return res.status(401).json({
+        error: {
+          code: 'INVALID_CREDENTIALS',
+          message: 'Invalid email or password',
+        },
+      });
+    }
+
+    if (!user.isActive) {
+      return res.status(403).json({
+        error: {
+          code: 'ACCOUNT_DEACTIVATED',
+          message: 'Account is deactivated',
+        },
+      });
+    }
+
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) {
+      throw new Error('JWT_SECRET is not configured');
+    }
+
+    const token = jwt.sign(
+      { sub: user.id, id: user.id, role: user.role },
+      jwtSecret,
+      { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
+    );
+
+    return res.status(200).json({
+      token,
+      user: toPublicUser(user),
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/**
+ * Handle GET /api/auth/me to return the authenticated user's profile.
+ */
+async function me(req, res, next) {
+  try {
+    const user = await usersDb.findUserById(req.user.id);
+    if (!user) {
+      return res.status(401).json({
+        error: {
+          code: 'INVALID_TOKEN',
+          message: 'Invalid or expired authentication token',
+        },
+      });
+    }
+
+    return res.status(200).json({
+      user: toPublicUser(user),
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   register,
+  login,
+  me,
 };
