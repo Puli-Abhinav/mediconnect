@@ -26,3 +26,33 @@ Registers a new patient account. Any `role` field supplied by the client is igno
 - `400 Bad Request`: Validation failure (`VALIDATION_ERROR`)
 - `409 Conflict`: Email already registered (`EMAIL_TAKEN`)
 - `500 Internal Server Error`: Generic error response
+
+### `POST /api/auth/login`
+
+Authenticates an active user and returns a short-lived JWT (`JWT_EXPIRES_IN`, default `1h`).
+
+**Request Body** (`application/json`):
+
+```json
+{
+  "email": "asha@example.com",
+  "password": "Password123!"
+}
+```
+
+**Responses**:
+
+- `200 OK`: Returns `{ "token": "<jwt>", "user": { "id", "name", "email", "role", "createdAt" } }`
+- `400 Bad Request`: Validation failure (`VALIDATION_ERROR`)
+- `401 Unauthorized`: Invalid email or password (`INVALID_CREDENTIALS`)
+- `403 Forbidden`: Account is deactivated (`ACCOUNT_DEACTIVATED`)
+
+### `GET /api/auth/me`
+
+Returns the authenticated user's profile using `Authorization: Bearer <token>`.
+
+**Responses**:
+
+- `200 OK`: Returns `{ "user": { "id", "name", "email", "role", "createdAt" } }`
+- `401 Unauthorized`: Missing, malformed, or expired token (`INVALID_TOKEN`)
+- `403 Forbidden`: Account is deactivated (`ACCOUNT_DEACTIVATED`)

@@ -3,6 +3,7 @@ import DemoBanner from './components/DemoBanner';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './hooks/useAuth';
+import AddDoctorPage from './pages/AddDoctorPage';
 import AdminDashboard from './pages/AdminDashboard';
 import DoctorDashboard from './pages/DoctorDashboard';
 import LoginPage from './pages/LoginPage';
@@ -97,6 +98,14 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['ADMIN']}>
                   <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/doctors/new"
+              element={
+                <ProtectedRoute allowedRoles={['ADMIN']}>
+                  <AddDoctorPage />
                 </ProtectedRoute>
               }
             />
