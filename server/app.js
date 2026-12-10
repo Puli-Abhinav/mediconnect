@@ -1,5 +1,6 @@
 // Load Express to build the HTTP application without binding a network port here so tests can import it cleanly.
 const express = require('express');
+const cors = require('cors');
 const authRoutes = require('./routes/auth');
 const departmentRoutes = require('./routes/departments');
 const doctorRoutes = require('./routes/doctors');
@@ -8,6 +9,12 @@ const doctorRoutes = require('./routes/doctors');
 const app = express();
 
 app.use(express.json());
+app.use(
+  cors({
+    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+    credentials: true,
+  })
+);
 
 // Expose a lightweight health-check endpoint so CI/CD pipelines and monitors can verify the service is responsive.
 app.get('/api/health', (req, res) => {
