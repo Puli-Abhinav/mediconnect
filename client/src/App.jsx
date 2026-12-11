@@ -1,5 +1,6 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import DemoBanner from './components/DemoBanner';
+import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './hooks/useAuth';
@@ -7,12 +8,14 @@ import AddDoctorPage from './pages/AddDoctorPage';
 import AddRecordPage from './pages/AddRecordPage';
 import AdminDashboard from './pages/AdminDashboard';
 import BookAppointmentPage from './pages/BookAppointmentPage';
+import DoctorAppointmentsPage from './pages/DoctorAppointmentsPage';
 import DoctorDashboard from './pages/DoctorDashboard';
 import DoctorDirectoryPage from './pages/DoctorDirectoryPage';
 import LoginPage from './pages/LoginPage';
 import MyAppointmentsPage from './pages/MyAppointmentsPage';
 import MyRecordsPage from './pages/MyRecordsPage';
 import NotFoundPage from './pages/NotFoundPage';
+import NotificationsPage from './pages/NotificationsPage';
 import PatientDashboard from './pages/PatientDashboard';
 import RecordDetailPage from './pages/RecordDetailPage';
 import RegisterPage from './pages/RegisterPage';
@@ -59,6 +62,15 @@ function RootRedirect() {
   return <Navigate to="/login" replace />;
 }
 
+function NavbarLayout() {
+  return (
+    <>
+      <Navbar />
+      <Outlet />
+    </>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -83,73 +95,91 @@ export default function App() {
                 </PublicOnlyRoute>
               }
             />
-            {/* Patient routes */}
-            <Route
-              path="/patient"
-              element={
-                <ProtectedRoute allowedRoles={['PATIENT']}>
-                  <PatientDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/patient/doctors"
-              element={
-                <ProtectedRoute allowedRoles={['PATIENT']}>
-                  <DoctorDirectoryPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/patient/book/:doctorId"
-              element={
-                <ProtectedRoute allowedRoles={['PATIENT']}>
-                  <BookAppointmentPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/patient/appointments"
-              element={
-                <ProtectedRoute allowedRoles={['PATIENT']}>
-                  <MyAppointmentsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/patient/records"
-              element={
-                <ProtectedRoute allowedRoles={['PATIENT']}>
-                  <MyRecordsPage />
-                </ProtectedRoute>
-              }
-            />
-            {/* Doctor routes */}
-            <Route
-              path="/doctor"
-              element={
-                <ProtectedRoute allowedRoles={['DOCTOR']}>
-                  <DoctorDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/doctor/appointments/:appointmentId/record"
-              element={
-                <ProtectedRoute allowedRoles={['DOCTOR']}>
-                  <AddRecordPage />
-                </ProtectedRoute>
-              }
-            />
-            {/* Shared routes */}
-            <Route
-              path="/records/:id"
-              element={
-                <ProtectedRoute allowedRoles={['PATIENT', 'DOCTOR']}>
-                  <RecordDetailPage />
-                </ProtectedRoute>
-              }
-            />
+            <Route element={<NavbarLayout />}>
+              {/* Patient routes */}
+              <Route
+                path="/patient"
+                element={
+                  <ProtectedRoute allowedRoles={['PATIENT']}>
+                    <PatientDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/patient/doctors"
+                element={
+                  <ProtectedRoute allowedRoles={['PATIENT']}>
+                    <DoctorDirectoryPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/patient/book/:doctorId"
+                element={
+                  <ProtectedRoute allowedRoles={['PATIENT']}>
+                    <BookAppointmentPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/patient/appointments"
+                element={
+                  <ProtectedRoute allowedRoles={['PATIENT']}>
+                    <MyAppointmentsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/patient/records"
+                element={
+                  <ProtectedRoute allowedRoles={['PATIENT']}>
+                    <MyRecordsPage />
+                  </ProtectedRoute>
+                }
+              />
+              {/* Doctor routes */}
+              <Route
+                path="/doctor"
+                element={
+                  <ProtectedRoute allowedRoles={['DOCTOR']}>
+                    <DoctorDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/doctor/appointments"
+                element={
+                  <ProtectedRoute allowedRoles={['DOCTOR']}>
+                    <DoctorAppointmentsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/doctor/appointments/:appointmentId/record"
+                element={
+                  <ProtectedRoute allowedRoles={['DOCTOR']}>
+                    <AddRecordPage />
+                  </ProtectedRoute>
+                }
+              />
+              {/* Shared routes */}
+              <Route
+                path="/records/:id"
+                element={
+                  <ProtectedRoute allowedRoles={['PATIENT', 'DOCTOR']}>
+                    <RecordDetailPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/notifications"
+                element={
+                  <ProtectedRoute allowedRoles={['PATIENT', 'DOCTOR', 'ADMIN']}>
+                    <NotificationsPage />
+                  </ProtectedRoute>
+                }
+              />
+            </Route>
             <Route
               path="/admin"
               element={
