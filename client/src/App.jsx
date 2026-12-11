@@ -6,7 +6,9 @@ import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './hooks/useAuth';
 import AddDoctorPage from './pages/AddDoctorPage';
 import AddRecordPage from './pages/AddRecordPage';
+import AdminAuditLogsPage from './pages/AdminAuditLogsPage';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminDepartmentsPage from './pages/AdminDepartmentsPage';
 import BookAppointmentPage from './pages/BookAppointmentPage';
 import DoctorAppointmentsPage from './pages/DoctorAppointmentsPage';
 import DoctorDashboard from './pages/DoctorDashboard';
@@ -179,23 +181,40 @@ export default function App() {
                   </ProtectedRoute>
                 }
               />
+              {/* Admin routes */}
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute allowedRoles={['ADMIN']}>
+                    <AdminDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/departments"
+                element={
+                  <ProtectedRoute allowedRoles={['ADMIN']}>
+                    <AdminDepartmentsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/doctors/new"
+                element={
+                  <ProtectedRoute allowedRoles={['ADMIN']}>
+                    <AddDoctorPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/audit-logs"
+                element={
+                  <ProtectedRoute allowedRoles={['ADMIN']}>
+                    <AdminAuditLogsPage />
+                  </ProtectedRoute>
+                }
+              />
             </Route>
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
-                  <AdminDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/doctors/new"
-              element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
-                  <AddDoctorPage />
-                </ProtectedRoute>
-              }
-            />
             <Route path="/unauthorized" element={<UnauthorizedPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

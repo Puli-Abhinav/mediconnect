@@ -26,6 +26,19 @@ export function getTomorrowIst() {
 }
 
 /**
+ * Format an ISO timestamp in IST (Asia/Kolkata) for display in tables and logs.
+ */
+export function formatIstTimestamp(isoTimestamp) {
+  if (!isoTimestamp) {
+    return '';
+  }
+  const parsed = dayjs(isoTimestamp);
+  return parsed.isValid()
+    ? parsed.tz(HOSPITAL_TIMEZONE).format('DD MMM YYYY, HH:mm:ss [IST]')
+    : '';
+}
+
+/**
  * Format an ISO timestamp as a human-readable relative time (e.g. "5 minutes ago").
  */
 export function formatRelativeTime(isoTimestamp) {
