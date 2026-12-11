@@ -6,6 +6,7 @@ const customParseFormat = require('dayjs/plugin/customParseFormat');
 const appointmentsDb = require('../db/appointments');
 const slotsDb = require('../db/slots');
 const { notifySafely } = require('../utils/notify');
+const { auditSafely } = require('../utils/audit');
 const {
   HOSPITAL_TIMEZONE,
   isValidSlot,
@@ -105,6 +106,13 @@ async function resolveOwnedBookedAppointment(req, res, { ownerRole, invalidStatu
   const ownerUserId =
     ownerRole === 'DOCTOR' ? record.doctorUserId : record.appointment.patientId;
   if (ownerUserId !== req.user.id) {
+    await auditSafely({
+      userId: req.user.id,
+      action: 'ACCESS_DENIED',
+      resourceType: 'APPOINTMENT',
+      resourceId: appointmentId,
+      outcome: 'DENIED',
+    });
     res.status(403).json({
       error: {
         code: 'FORBIDDEN',
@@ -322,6 +330,13 @@ async function cancelAppointment(req, res, next) {
     }
 
     const cancelledRecord = await appointmentsDb.findAppointmentById(updated.id).catch(() => null);
+    await auditSafely({
+      userId: req.user.id,
+      action: 'APPOINTMENT_CANCELLED',
+      resourceType: 'APPOINTMENT',
+      resourceId: updated.id,
+      outcome: 'SUCCESS',
+    });
     if (cancelledRecord && cancelledRecord.doctorUserId) {
       await notifySafely({
         userId: cancelledRecord.doctorUserId,
