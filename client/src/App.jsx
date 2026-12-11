@@ -4,14 +4,17 @@ import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './hooks/useAuth';
 import AddDoctorPage from './pages/AddDoctorPage';
+import AddRecordPage from './pages/AddRecordPage';
 import AdminDashboard from './pages/AdminDashboard';
 import BookAppointmentPage from './pages/BookAppointmentPage';
 import DoctorDashboard from './pages/DoctorDashboard';
 import DoctorDirectoryPage from './pages/DoctorDirectoryPage';
 import LoginPage from './pages/LoginPage';
 import MyAppointmentsPage from './pages/MyAppointmentsPage';
+import MyRecordsPage from './pages/MyRecordsPage';
 import NotFoundPage from './pages/NotFoundPage';
 import PatientDashboard from './pages/PatientDashboard';
+import RecordDetailPage from './pages/RecordDetailPage';
 import RegisterPage from './pages/RegisterPage';
 import UnauthorizedPage from './pages/UnauthorizedPage';
 import { getDashboardPath } from './utils/roleRedirect';
@@ -60,7 +63,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <div className="flex min-h-screen flex-col bg-slate-50">
+        <div className="flex min-h-screen flex-col bg-slate-50 print:bg-white">
           <DemoBanner />
           <Routes>
             <Route path="/" element={<RootRedirect />} />
@@ -114,10 +117,36 @@ export default function App() {
               }
             />
             <Route
+              path="/patient/records"
+              element={
+                <ProtectedRoute allowedRoles={['PATIENT']}>
+                  <MyRecordsPage />
+                </ProtectedRoute>
+              }
+            />
+            {/* Doctor routes */}
+            <Route
               path="/doctor"
               element={
                 <ProtectedRoute allowedRoles={['DOCTOR']}>
                   <DoctorDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/doctor/appointments/:appointmentId/record"
+              element={
+                <ProtectedRoute allowedRoles={['DOCTOR']}>
+                  <AddRecordPage />
+                </ProtectedRoute>
+              }
+            />
+            {/* Shared routes */}
+            <Route
+              path="/records/:id"
+              element={
+                <ProtectedRoute allowedRoles={['PATIENT', 'DOCTOR']}>
+                  <RecordDetailPage />
                 </ProtectedRoute>
               }
             />
