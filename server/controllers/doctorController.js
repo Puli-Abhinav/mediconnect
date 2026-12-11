@@ -9,6 +9,27 @@ const {
   getBodyObject,
 } = require('../utils/validation');
 
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+const MAX_PAGE_LIMIT = 50;
+const MAX_PG_INT = 2147483647;
+const MAX_SAFE_PAGE = Math.floor(Number.MAX_SAFE_INTEGER / MAX_PAGE_LIMIT);
+
+function parsePositiveIntParam(rawValue, max = MAX_PG_INT) {
+  if (typeof rawValue !== 'string') {
+    return null;
+  }
+  const trimmed = rawValue.trim();
+  if (!/^\d+$/.test(trimmed)) {
+    return null;
+  }
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || (max !== null && parsed > max)) {
+    return null;
+  }
+  return parsed;
+}
+
 // Unknown keys (such as "role") are stripped by default; role is always DOCTOR.
 const createDoctorSchema = z.object({
   ...userCredentialFields,
@@ -91,6 +112,82 @@ async function createDoctor(req, res, next) {
   }
 }
 
+/**
+ * Handle GET /api/doctors for any active authenticated user to search, filter, and paginate doctors.
+ */
+async function listDoctors(req, res, next) {
+  try {
+    const details = [];
+
+    const hasSearch = req.query.search !== undefined;
+    const rawSearch = hasSearch ? req.query.search : req.query.q;
+    let search = '';
+    if (rawSearch !== undefined) {
+      if (typeof rawSearch !== 'string') {
+        details.push({
+          field: hasSearch ? 'search' : 'q',
+          message: 'Search query must be a string',
+        });
+      } else {
+        search = rawSearch.trim();
+      }
+    }
+
+    let departmentId = null;
+    if (req.query.departmentId !== undefined) {
+      departmentId = parsePositiveIntParam(req.query.departmentId, MAX_PG_INT);
+      if (departmentId === null) {
+        details.push({
+          field: 'departmentId',
+          message: 'departmentId must be a positive integer',
+        });
+      }
+    }
+
+    let page = DEFAULT_PAGE;
+    if (req.query.page !== undefined) {
+      const parsedPage = parsePositiveIntParam(req.query.page, MAX_SAFE_PAGE);
+      if (parsedPage === null) {
+        details.push({
+          field: 'page',
+          message: 'page must be a positive integer',
+        });
+      } else {
+        page = parsedPage;
+      }
+    }
+
+    let limit = DEFAULT_LIMIT;
+    if (req.query.limit !== undefined) {
+      const parsedLimit = parsePositiveIntParam(req.query.limit, null);
+      if (parsedLimit === null) {
+        details.push({
+          field: 'limit',
+          message: 'limit must be a positive integer',
+        });
+      } else {
+        limit = Math.min(parsedLimit, MAX_PAGE_LIMIT);
+      }
+    }
+
+    if (details.length > 0) {
+      return sendValidationError(res, details);
+    }
+
+    const result = await doctorsDb.listDoctors({
+      search,
+      departmentId,
+      page,
+      limit,
+    });
+
+    return res.status(200).json(result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   createDoctor,
+  listDoctors,
 };
