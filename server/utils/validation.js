@@ -1,6 +1,11 @@
 const { z } = require('zod');
 
 const BCRYPT_SALT_ROUNDS = 10;
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+const MAX_PAGE_LIMIT = 50;
+const MAX_PG_INT = 2147483647;
+const MAX_SAFE_PAGE = Math.floor(Number.MAX_SAFE_INTEGER / MAX_PAGE_LIMIT);
 
 const userCredentialFields = {
   name: z
@@ -49,10 +54,60 @@ function getBodyObject(req) {
   return req.body;
 }
 
+function parsePositiveInt(rawValue, max = MAX_PG_INT) {
+  if (typeof rawValue !== 'string') {
+    return null;
+  }
+  const trimmed = rawValue.trim();
+  if (!/^\d+$/.test(trimmed)) {
+    return null;
+  }
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || (max !== null && parsed > max)) {
+    return null;
+  }
+  return parsed;
+}
+
+function parsePaginationParams(query) {
+  const details = [];
+
+  let page = DEFAULT_PAGE;
+  if (query.page !== undefined) {
+    const parsedPage = parsePositiveInt(query.page, MAX_SAFE_PAGE);
+    if (parsedPage === null) {
+      details.push({
+        field: 'page',
+        message: 'page must be a positive integer',
+      });
+    } else {
+      page = parsedPage;
+    }
+  }
+
+  let limit = DEFAULT_LIMIT;
+  if (query.limit !== undefined) {
+    const parsedLimit = parsePositiveInt(query.limit, null);
+    if (parsedLimit === null) {
+      details.push({
+        field: 'limit',
+        message: 'limit must be a positive integer',
+      });
+    } else {
+      limit = Math.min(parsedLimit, MAX_PAGE_LIMIT);
+    }
+  }
+
+  return { page, limit, details };
+}
+
 module.exports = {
   BCRYPT_SALT_ROUNDS,
+  MAX_PG_INT,
   userCredentialFields,
   sendValidationError,
   sendZodValidationError,
   getBodyObject,
+  parsePositiveInt,
+  parsePaginationParams,
 };
