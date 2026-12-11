@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const usersDb = require('../db/users');
+const { auditSafely } = require('../utils/audit');
 
 function sendInvalidToken(res) {
   return res.status(401).json({
@@ -78,6 +79,15 @@ async function authenticate(req, res, next) {
   }
 }
 
+function sendForbidden(res) {
+  return res.status(403).json({
+    error: {
+      code: 'FORBIDDEN',
+      message: 'You do not have permission to perform this action',
+    },
+  });
+}
+
 /**
  * Restrict route access to users whose role is in allowedRoles.
  */
@@ -89,12 +99,17 @@ function requireRole(...allowedRoles) {
       !req.user.role ||
       !allowedRoles.includes(req.user.role)
     ) {
-      return res.status(403).json({
-        error: {
-          code: 'FORBIDDEN',
-          message: 'You do not have permission to perform this action',
-        },
-      });
+      if (req.user && req.user.id && req.app) {
+        const resourcePath = (req.originalUrl || req.path || '').split('?')[0] || null;
+        return auditSafely({
+          userId: req.user.id,
+          action: 'ACCESS_DENIED',
+          resourceType: 'ROUTE',
+          resourceId: resourcePath,
+          outcome: 'DENIED',
+        }).then(() => sendForbidden(res));
+      }
+      return sendForbidden(res);
     }
     return next();
   };

@@ -2,6 +2,7 @@ const { z } = require('zod');
 const appointmentsDb = require('../db/appointments');
 const recordsDb = require('../db/records');
 const { notifySafely } = require('../utils/notify');
+const { auditSafely } = require('../utils/audit');
 const {
   MAX_PG_INT,
   sendValidationError,
@@ -59,6 +60,13 @@ async function createRecord(req, res, next) {
     }
 
     if (existing.doctorUserId !== req.user.id) {
+      await auditSafely({
+        userId: req.user.id,
+        action: 'ACCESS_DENIED',
+        resourceType: 'APPOINTMENT',
+        resourceId: appointmentId,
+        outcome: 'DENIED',
+      });
       return res.status(403).json({
         error: {
           code: 'FORBIDDEN',
@@ -82,7 +90,13 @@ async function createRecord(req, res, next) {
       prescription,
     });
 
-    // TODO (FR-23): Write audit log entry for medical record creation.
+    await auditSafely({
+      userId: req.user.id,
+      action: 'RECORD_CREATED',
+      resourceType: 'MEDICAL_RECORD',
+      resourceId: record.id,
+      outcome: 'SUCCESS',
+    });
 
     await notifySafely({
       userId: existing.appointment.patientId,
@@ -150,6 +164,13 @@ async function getRecordById(req, res, next) {
     }
 
     if (req.user.id !== result.patientId && req.user.id !== result.doctorUserId) {
+      await auditSafely({
+        userId: req.user.id,
+        action: 'ACCESS_DENIED',
+        resourceType: 'MEDICAL_RECORD',
+        resourceId: recordId,
+        outcome: 'DENIED',
+      });
       return res.status(403).json({
         error: {
           code: 'FORBIDDEN',
@@ -158,7 +179,13 @@ async function getRecordById(req, res, next) {
       });
     }
 
-    // TODO (FR-23): Write audit log entry for medical record view.
+    await auditSafely({
+      userId: req.user.id,
+      action: 'RECORD_VIEWED',
+      resourceType: 'MEDICAL_RECORD',
+      resourceId: recordId,
+      outcome: 'SUCCESS',
+    });
 
     return res.status(200).json({ record: result.record });
   } catch (err) {
