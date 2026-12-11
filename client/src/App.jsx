@@ -5,8 +5,11 @@ import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './hooks/useAuth';
 import AddDoctorPage from './pages/AddDoctorPage';
 import AdminDashboard from './pages/AdminDashboard';
+import BookAppointmentPage from './pages/BookAppointmentPage';
 import DoctorDashboard from './pages/DoctorDashboard';
+import DoctorDirectoryPage from './pages/DoctorDirectoryPage';
 import LoginPage from './pages/LoginPage';
+import MyAppointmentsPage from './pages/MyAppointmentsPage';
 import NotFoundPage from './pages/NotFoundPage';
 import PatientDashboard from './pages/PatientDashboard';
 import RegisterPage from './pages/RegisterPage';
@@ -77,11 +80,36 @@ export default function App() {
                 </PublicOnlyRoute>
               }
             />
+            {/* Patient routes */}
             <Route
               path="/patient"
               element={
                 <ProtectedRoute allowedRoles={['PATIENT']}>
                   <PatientDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/patient/doctors"
+              element={
+                <ProtectedRoute allowedRoles={['PATIENT']}>
+                  <DoctorDirectoryPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/patient/book/:doctorId"
+              element={
+                <ProtectedRoute allowedRoles={['PATIENT']}>
+                  <BookAppointmentPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/patient/appointments"
+              element={
+                <ProtectedRoute allowedRoles={['PATIENT']}>
+                  <MyAppointmentsPage />
                 </ProtectedRoute>
               }
             />
