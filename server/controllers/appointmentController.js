@@ -5,6 +5,7 @@ const timezone = require('dayjs/plugin/timezone');
 const customParseFormat = require('dayjs/plugin/customParseFormat');
 const appointmentsDb = require('../db/appointments');
 const slotsDb = require('../db/slots');
+const { notifySafely } = require('../utils/notify');
 const {
   HOSPITAL_TIMEZONE,
   isValidSlot,
@@ -172,6 +173,20 @@ async function createAppointment(req, res, next) {
       reason: normalizedReason,
     });
 
+    const createdRecord = await appointmentsDb.findAppointmentById(appointment.id).catch(() => null);
+    await notifySafely({
+      userId: req.user.id,
+      type: 'APPOINTMENT_BOOKED',
+      message: `Appointment booked with ${appointment.doctorName} on ${appointment.date} at ${appointment.timeSlot}.`,
+    });
+    if (createdRecord && createdRecord.doctorUserId) {
+      await notifySafely({
+        userId: createdRecord.doctorUserId,
+        type: 'APPOINTMENT_BOOKED',
+        message: `New appointment booked by ${appointment.patientName} on ${appointment.date} at ${appointment.timeSlot}.`,
+      });
+    }
+
     return res.status(201).json({ appointment });
   } catch (err) {
     if (err && err.code === '23505') {
@@ -306,6 +321,15 @@ async function cancelAppointment(req, res, next) {
       return sendInvalidStatusTransition(res, 'Only BOOKED appointments can be cancelled');
     }
 
+    const cancelledRecord = await appointmentsDb.findAppointmentById(updated.id).catch(() => null);
+    if (cancelledRecord && cancelledRecord.doctorUserId) {
+      await notifySafely({
+        userId: cancelledRecord.doctorUserId,
+        type: 'APPOINTMENT_CANCELLED',
+        message: `Appointment with ${updated.patientName} on ${updated.date} at ${updated.timeSlot} was cancelled.`,
+      });
+    }
+
     return res.status(200).json({ appointment: updated });
   } catch (err) {
     return next(err);
@@ -335,6 +359,12 @@ async function completeAppointment(req, res, next) {
         'Only BOOKED appointments can be marked as completed'
       );
     }
+
+    await notifySafely({
+      userId: updated.patientId,
+      type: 'APPOINTMENT_COMPLETED',
+      message: `Your appointment with ${updated.doctorName} on ${updated.date} at ${updated.timeSlot} was marked completed.`,
+    });
 
     return res.status(200).json({ appointment: updated });
   } catch (err) {

@@ -6,6 +6,8 @@ const departmentRoutes = require('./routes/departments');
 const doctorRoutes = require('./routes/doctors');
 const slotRoutes = require('./routes/slots');
 const appointmentRoutes = require('./routes/appointments');
+const recordRoutes = require('./routes/records');
+const notificationRoutes = require('./routes/notifications');
 
 // Create the Express app instance separately from index.js so Supertest can test routes without starting a live server.
 const app = express();
@@ -28,6 +30,8 @@ app.use('/api/departments', departmentRoutes);
 app.use('/api/doctors/:doctorId/slots', slotRoutes);
 app.use('/api/doctors', doctorRoutes);
 app.use('/api/appointments', appointmentRoutes);
+app.use('/api/records', recordRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Handle malformed JSON request bodies and unexpected server errors with a consistent JSON shape.
 app.use((err, req, res, next) => {
