@@ -1,4 +1,8 @@
+import { useId } from 'react';
+
 export function BrandPulseMark({ className = 'h-9 w-9' }) {
+  const gradId = useId();
+
   return (
     <svg
       viewBox="0 0 40 40"
@@ -7,15 +11,51 @@ export function BrandPulseMark({ className = 'h-9 w-9' }) {
       className={className}
       aria-hidden="true"
     >
-      <rect width="40" height="40" rx="11" fill="currentColor" />
+      <defs>
+        <linearGradient
+          id={gradId}
+          x1="5"
+          y1="3"
+          x2="35"
+          y2="37"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#0F766E" />
+          <stop offset="100%" stopColor="#0D9488" />
+        </linearGradient>
+      </defs>
       <path
-        d="M8 21.5H13.2L16 14.5L19.6 26.5L23.2 17.5L25.8 21.5H32"
-        stroke="white"
-        strokeWidth="2.4"
+        d="M20 2.5C20 2.5 33 5.2 35.2 8.2C36.3 9.7 36.5 16.4 36.5 19.5C36.5 28.4 29.5 35.1 20 38C10.5 35.1 3.5 28.4 3.5 19.5C3.5 16.4 3.7 9.7 4.8 8.2C7 5.2 20 2.5 20 2.5Z"
+        fill={`url(#${gradId})`}
+        stroke="#0D9488"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <rect
+        x="17.5"
+        y="9"
+        width="5"
+        height="22"
+        rx="2.5"
+        fill="#FFFFFF"
+        fillOpacity="0.32"
+      />
+      <rect
+        x="9"
+        y="17.5"
+        width="22"
+        height="5"
+        rx="2.5"
+        fill="#FFFFFF"
+        fillOpacity="0.32"
+      />
+      <path
+        d="M7.5 20.5H12.8L15.8 12.5L19.6 28.5L23.5 15.5L26.3 20.5H32.5"
+        stroke="#FFFFFF"
+        strokeWidth="2.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="32" cy="21.5" r="2" fill="#99F6E4" />
     </svg>
   );
 }
