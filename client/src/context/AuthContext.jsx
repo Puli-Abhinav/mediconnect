@@ -28,10 +28,13 @@ export function AuthProvider({ children }) {
   );
 
   useEffect(() => {
-    setUnauthorizedHandler(() => {
+    setUnauthorizedHandler((message = null) => {
       clearStoredToken();
       setToken(null);
       setUser(null);
+      if (typeof message === 'string' && message) {
+        setAuthError(message);
+      }
       navigate('/login', { replace: true });
     });
 

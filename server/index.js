@@ -1,3 +1,20 @@
+const path = require('path');
+require('dotenv').config({
+  path: path.resolve(__dirname, '.env'),
+  quiet: true,
+});
+
+// Fail fast before starting the HTTP server if critical secrets are missing.
+if (!process.env.JWT_SECRET || !process.env.JWT_SECRET.trim()) {
+  console.error('Fatal startup error: JWT_SECRET environment variable is required.');
+  process.exit(1);
+}
+
+if (process.env.NODE_ENV === 'production' && (!process.env.DATABASE_URL || !process.env.DATABASE_URL.trim())) {
+  console.error('Fatal startup error: DATABASE_URL environment variable is required in production.');
+  process.exit(1);
+}
+
 // Import the Express app separately from server startup so tests can run against app.js without opening a port.
 const app = require('./app');
 

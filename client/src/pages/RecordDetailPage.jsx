@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import apiClient from '../api/client';
+import {
+  BrandPulseMark,
+  RxEmblemIcon,
+} from '../components/MedicalIllustrations';
 import { useAuth } from '../hooks/useAuth';
 
 export default function RecordDetailPage() {
@@ -53,23 +57,23 @@ export default function RecordDetailPage() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link
           to={backPath}
-          className="text-sm font-medium text-sky-600 hover:text-sky-700 hover:underline"
+          className="text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline"
         >
-          {backLabel}
+          ← {backLabel}
         </Link>
         {!loading && !error && record && (
           <button
             type="button"
             onClick={() => window.print()}
-            className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
           >
-            Print
+            Print Prescription
           </button>
         )}
       </div>
 
       {loading && (
-        <div className="rounded-xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-600 shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-600 shadow-sm">
           Loading prescription...
         </div>
       )}
@@ -77,12 +81,12 @@ export default function RecordDetailPage() {
       {!loading && error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700 shadow-sm print:hidden"
+          className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800 shadow-sm print:hidden"
         >
-          <p className="font-medium">{error}</p>
+          <p className="font-semibold">{error}</p>
           <Link
             to={backPath}
-            className="mt-4 inline-block rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700"
+            className="mt-4 inline-block rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800"
           >
             {backLabel}
           </Link>
@@ -90,49 +94,62 @@ export default function RecordDetailPage() {
       )}
 
       {!loading && !error && record && (
-        <article className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm sm:p-10 print:rounded-none print:border-0 print:p-0 print:text-black print:shadow-none">
-          <header className="border-b border-slate-300 pb-4 print:border-black">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 print:text-black">
-                MediConnect Hospital
-              </h1>
-              <span className="text-xs font-medium text-slate-600 print:text-black">
-                Demo – synthetic data only
-              </span>
+        <article className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm sm:p-10 print:rounded-none print:border-0 print:p-0 print:text-black print:shadow-none">
+          <header className="border-b-2 border-teal-700 pb-5 print:border-black">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="text-teal-700 print:text-black">
+                  <BrandPulseMark className="h-10 w-10" />
+                </span>
+                <div>
+                  <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 print:text-black">
+                    MediConnect Hospital
+                  </h1>
+                  <p className="text-xs font-medium text-slate-500 print:text-black">
+                    Official Consultation Record &amp; Prescription
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-left sm:text-right">
+                <span className="inline-block rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 ring-1 ring-amber-200 print:border print:border-black print:bg-white print:text-black print:ring-0">
+                  Demo – synthetic data only
+                </span>
+                <p className="mt-1.5 font-mono text-xs font-semibold text-slate-600 print:text-black">
+                  Record #{record.id}
+                </p>
+              </div>
             </div>
-            <p className="mt-1 text-xs text-slate-500 print:text-black">
-              Official Consultation Record &amp; Prescription • Record #{record.id}
-            </p>
           </header>
 
-          <section className="mt-6 grid grid-cols-1 gap-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-sm sm:grid-cols-2 print:rounded-none print:border-slate-400 print:bg-white">
+          <section className="mt-6 grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm sm:grid-cols-2 print:rounded-none print:border-slate-500 print:bg-white">
             <div>
-              <p className="text-xs font-medium text-slate-500 uppercase print:text-black">
-                Patient
+              <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase print:text-black">
+                Patient Name
               </p>
               <p className="mt-0.5 font-semibold text-slate-900 print:text-black">
                 {record.patientName}
               </p>
             </div>
             <div>
-              <p className="text-xs font-medium text-slate-500 uppercase print:text-black">
+              <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase print:text-black">
                 Consultation Date &amp; Time
               </p>
-              <p className="mt-0.5 font-semibold text-slate-900 print:text-black">
+              <p className="mt-0.5 font-mono text-sm font-semibold text-slate-900 print:text-black">
                 {record.date} • {record.timeSlot} IST
               </p>
             </div>
             <div>
-              <p className="text-xs font-medium text-slate-500 uppercase print:text-black">
-                Attending Doctor
+              <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase print:text-black">
+                Attending Physician
               </p>
               <p className="mt-0.5 font-semibold text-slate-900 print:text-black">
                 {record.doctorName}
               </p>
             </div>
             <div>
-              <p className="text-xs font-medium text-slate-500 uppercase print:text-black">
-                Department
+              <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase print:text-black">
+                Clinical Department
               </p>
               <p className="mt-0.5 font-semibold text-slate-900 print:text-black">
                 {record.departmentName}
@@ -141,28 +158,33 @@ export default function RecordDetailPage() {
           </section>
 
           <section className="mt-6">
-            <h2 className="text-sm font-bold tracking-wide text-slate-800 uppercase print:text-black">
+            <h2 className="font-display text-xs font-bold tracking-wider text-slate-700 uppercase print:text-black">
               Clinical Notes
             </h2>
-            <div className="mt-2 rounded-lg border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-800 whitespace-pre-wrap print:rounded-none print:border-slate-400 print:text-black">
+            <div className="mt-2 rounded-xl border border-slate-200 bg-white p-4 text-sm leading-relaxed whitespace-pre-wrap text-slate-800 print:rounded-none print:border-slate-500 print:text-black">
               {record.notes}
             </div>
           </section>
 
           <section className="mt-6">
-            <h2 className="text-sm font-bold tracking-wide text-slate-800 uppercase print:text-black">
-              Prescription
-            </h2>
-            <div className="mt-2 rounded-lg border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-900 whitespace-pre-wrap print:rounded-none print:border-slate-400 print:text-black">
+            <div className="flex items-center gap-2">
+              <span className="text-teal-700 print:text-black">
+                <RxEmblemIcon className="h-5 w-5" />
+              </span>
+              <h2 className="font-display text-xs font-bold tracking-wider text-teal-900 uppercase print:text-black">
+                Rx Prescription
+              </h2>
+            </div>
+            <div className="mt-2 rounded-xl border border-teal-200 bg-teal-50/30 p-5 text-sm leading-relaxed whitespace-pre-wrap text-slate-900 print:rounded-none print:border-slate-700 print:bg-white print:text-black">
               {record.prescription}
             </div>
           </section>
 
-          <footer className="mt-8 border-t border-slate-200 pt-4 text-xs text-slate-500 print:border-slate-400 print:text-black">
-            <p>
-              Appointment ID: #{record.appointmentId} • MediConnect Hospital
-              (Demo – synthetic data only)
+          <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 text-xs text-slate-500 print:border-slate-500 print:text-black">
+            <p className="font-mono">
+              Appointment #{record.appointmentId} • Record #{record.id}
             </p>
+            <p>MediConnect Hospital (Demo – synthetic data only)</p>
           </footer>
         </article>
       )}

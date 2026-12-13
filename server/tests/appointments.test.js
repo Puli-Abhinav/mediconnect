@@ -189,6 +189,65 @@ describe('FR-11 to FR-15: Appointments API (/api/appointments)', () => {
       });
     });
 
+    it('keeps newly booked appointments in BOOKED status in GET /api/appointments/my until assigned doctor calls /complete', async () => {
+      const targetDate = futureDateIst(4);
+
+      const bookRes = await request(app)
+        .post('/api/appointments')
+        .set('Authorization', `Bearer ${patient1Token}`)
+        .send({
+          doctorId: doctor1.id,
+          date: targetDate,
+          timeSlot: '13:30',
+          reason: 'Lifecycle regression check',
+        })
+        .expect(201);
+
+      const apptId = bookRes.body.appointment.id;
+      expect(bookRes.body.appointment.status).toBe('BOOKED');
+
+      const [myAllRes, myBookedRes, myCompletedBeforeRes] = await Promise.all([
+        request(app)
+          .get('/api/appointments/my')
+          .set('Authorization', `Bearer ${patient1Token}`)
+          .expect(200),
+        request(app)
+          .get('/api/appointments/my?status=BOOKED')
+          .set('Authorization', `Bearer ${patient1Token}`)
+          .expect(200),
+        request(app)
+          .get('/api/appointments/my?status=COMPLETED')
+          .set('Authorization', `Bearer ${patient1Token}`)
+          .expect(200),
+      ]);
+
+      expect(myAllRes.body.appointments.find((a) => a.id === apptId)?.status).toBe('BOOKED');
+      expect(myBookedRes.body.appointments.find((a) => a.id === apptId)?.status).toBe('BOOKED');
+      expect(myCompletedBeforeRes.body.appointments.some((a) => a.id === apptId)).toBe(false);
+
+      const completeRes = await request(app)
+        .patch(`/api/appointments/${apptId}/complete`)
+        .set('Authorization', `Bearer ${doctor1Token}`)
+        .expect(200);
+      expect(completeRes.body.appointment.status).toBe('COMPLETED');
+
+      const [myBookedAfterRes, myCompletedAfterRes] = await Promise.all([
+        request(app)
+          .get('/api/appointments/my?status=BOOKED')
+          .set('Authorization', `Bearer ${patient1Token}`)
+          .expect(200),
+        request(app)
+          .get('/api/appointments/my?status=COMPLETED')
+          .set('Authorization', `Bearer ${patient1Token}`)
+          .expect(200),
+      ]);
+
+      expect(myBookedAfterRes.body.appointments.some((a) => a.id === apptId)).toBe(false);
+      expect(myCompletedAfterRes.body.appointments.find((a) => a.id === apptId)?.status).toBe(
+        'COMPLETED'
+      );
+    });
+
     it('stores null when reason is omitted or whitespace-only', async () => {
       const targetDate = futureDateIst(4);
 

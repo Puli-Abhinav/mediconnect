@@ -1,4 +1,5 @@
 const notificationsDb = require('../db/notifications');
+const { auditSafely } = require('../utils/audit');
 const {
   MAX_PG_INT,
   sendValidationError,
@@ -51,6 +52,13 @@ async function markAsRead(req, res, next) {
     }
 
     if (notification.userId !== req.user.id) {
+      await auditSafely({
+        userId: req.user.id,
+        action: 'ACCESS_DENIED',
+        resourceType: 'NOTIFICATION',
+        resourceId: notificationId,
+        outcome: 'DENIED',
+      });
       return res.status(403).json({
         error: {
           code: 'FORBIDDEN',

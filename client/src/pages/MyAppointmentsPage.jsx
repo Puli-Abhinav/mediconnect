@@ -1,28 +1,29 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import apiClient from '../api/client';
+import { CareCalendarIcon } from '../components/MedicalIllustrations';
 import { canCancelAppointment } from '../utils/istDate';
 
 const PAGE_LIMIT = 10;
 
 const STATUS_TABS = [
-  { label: 'All', value: '' },
-  { label: 'Booked', value: 'BOOKED' },
+  { label: 'Upcoming', value: 'BOOKED' },
   { label: 'Completed', value: 'COMPLETED' },
   { label: 'Cancelled', value: 'CANCELLED' },
+  { label: 'All', value: '' },
 ];
 
 const STATUS_BADGE_CLASSES = {
-  BOOKED: 'bg-sky-100 text-sky-800',
-  COMPLETED: 'bg-emerald-100 text-emerald-800',
-  CANCELLED: 'bg-rose-100 text-rose-800',
+  BOOKED: 'bg-sky-50 text-sky-800 ring-1 ring-sky-200',
+  COMPLETED: 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200',
+  CANCELLED: 'bg-rose-50 text-rose-800 ring-1 ring-rose-200',
 };
 
 export default function MyAppointmentsPage() {
   const location = useLocation();
   const bookedAppointment = location.state?.bookedAppointment || null;
 
-  const [statusFilter, setStatusFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('BOOKED');
   const [page, setPage] = useState(1);
   const [reloadNonce, setReloadNonce] = useState(0);
 
@@ -136,16 +137,17 @@ export default function MyAppointmentsPage() {
   const totalPagesDisplay = Math.max(pagination.totalPages || 0, 1);
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:py-8">
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-block rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold tracking-wide text-sky-800 uppercase">
-            Patient
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold tracking-wide text-sky-800 ring-1 ring-sky-200 uppercase">
+            <CareCalendarIcon className="h-3.5 w-3.5" />
+            Consultations
           </span>
           <div className="flex flex-wrap items-center gap-4">
             <Link
               to="/patient/doctors"
-              className="text-sm font-medium text-sky-600 hover:text-sky-700 hover:underline"
+              className="text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline"
             >
               Find a Doctor
             </Link>
@@ -158,11 +160,11 @@ export default function MyAppointmentsPage() {
           </div>
         </div>
 
-        <h1 className="mt-3 text-2xl font-bold text-slate-900">
+        <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           My Appointments
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          View your scheduled, completed, and cancelled consultations.
+          View your scheduled, completed, and cancelled consultations in IST.
         </p>
 
         <div
@@ -179,9 +181,9 @@ export default function MyAppointmentsPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleStatusChange(tab.value)}
-                className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                   active
-                    ? 'bg-sky-600 text-white'
+                    ? 'bg-teal-700 text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
@@ -194,7 +196,7 @@ export default function MyAppointmentsPage() {
         {actionSuccess && (
           <div
             role="status"
-            className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+            className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
           >
             {actionSuccess}
           </div>
@@ -203,14 +205,14 @@ export default function MyAppointmentsPage() {
         {actionError && (
           <div
             role="alert"
-            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800"
           >
             {actionError}
           </div>
         )}
 
         {loading && (
-          <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
+          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-600">
             Loading appointments...
           </div>
         )}
@@ -218,13 +220,13 @@ export default function MyAppointmentsPage() {
         {!loading && error && (
           <div
             role="alert"
-            className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
           >
             <p>{error}</p>
             <button
               type="button"
               onClick={handleRetry}
-              className="mt-3 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
+              className="mt-3 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
             >
               Try again
             </button>
@@ -232,11 +234,11 @@ export default function MyAppointmentsPage() {
         )}
 
         {!loading && !error && appointments.length === 0 && (
-          <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
-            <p>No appointments found.</p>
+          <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-10 text-center text-sm text-slate-600">
+            <p className="font-medium text-slate-700">No appointments found.</p>
             <Link
               to="/patient/doctors"
-              className="mt-3 inline-block rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700"
+              className="mt-4 inline-block rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800"
             >
               Book an Appointment
             </Link>
@@ -249,7 +251,7 @@ export default function MyAppointmentsPage() {
               {appointments.map((appt) => {
                 const badgeClass =
                   STATUS_BADGE_CLASSES[appt.status] ||
-                  'bg-slate-100 text-slate-800';
+                  'bg-slate-100 text-slate-800 ring-1 ring-slate-200';
                 const isBooked = appt.status === 'BOOKED';
                 const cancellable =
                   isBooked && canCancelAppointment(appt.date, appt.timeSlot);
@@ -259,15 +261,22 @@ export default function MyAppointmentsPage() {
                 return (
                   <article
                     key={appt.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-4"
+                    className="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 transition-colors hover:border-slate-300"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <h2 className="text-base font-semibold text-slate-900">
-                          {appt.doctorName}
-                        </h2>
-                        <p className="text-sm text-slate-600">
-                          {appt.departmentName}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="font-display text-base font-bold text-slate-900">
+                            {appt.doctorName}
+                          </h2>
+                          <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-800 ring-1 ring-teal-200">
+                            {appt.departmentName}
+                          </span>
+                        </div>
+                        <p className="mt-2 inline-flex items-center gap-2 rounded-lg bg-white px-2.5 py-1 font-mono text-xs font-medium text-slate-700 ring-1 ring-slate-200">
+                          <span>{appt.date}</span>
+                          <span aria-hidden="true">•</span>
+                          <span>{appt.timeSlot} IST</span>
                         </p>
                       </div>
                       <span
@@ -277,20 +286,11 @@ export default function MyAppointmentsPage() {
                       </span>
                     </div>
 
-                    <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-700">
-                      <p>
-                        <span className="text-slate-500">Date: </span>
-                        <span className="font-medium">{appt.date}</span>
-                      </p>
-                      <p>
-                        <span className="text-slate-500">Time: </span>
-                        <span className="font-medium">{appt.timeSlot} IST</span>
-                      </p>
-                    </div>
-
                     {appt.reason && (
-                      <p className="mt-2 text-sm text-slate-600">
-                        <span className="text-slate-500">Reason: </span>
+                      <p className="mt-3 rounded-xl bg-white px-3.5 py-2 text-sm text-slate-700 ring-1 ring-slate-200/70">
+                        <span className="font-medium text-slate-500">
+                          Reason:{' '}
+                        </span>
                         {appt.reason}
                       </p>
                     )}
@@ -302,7 +302,7 @@ export default function MyAppointmentsPage() {
                             <button
                               type="button"
                               disabled
-                              className="rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-400 cursor-not-allowed"
+                              className="cursor-not-allowed rounded-xl border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-400"
                             >
                               Cancel
                             </button>
@@ -312,14 +312,14 @@ export default function MyAppointmentsPage() {
                           </div>
                         ) : isConfirming ? (
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-medium text-slate-700">
+                            <span className="text-xs font-semibold text-slate-700">
                               Cancel this appointment?
                             </span>
                             <button
                               type="button"
                               disabled={isCancelling}
                               onClick={() => handleConfirmCancel(appt.id)}
-                              className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                              className="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
                             >
                               {isCancelling ? 'Cancelling...' : 'Yes, cancel'}
                             </button>
@@ -327,7 +327,7 @@ export default function MyAppointmentsPage() {
                               type="button"
                               disabled={isCancelling}
                               onClick={() => setConfirmCancelId(null)}
-                              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                              className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
                             >
                               Keep
                             </button>
@@ -339,9 +339,9 @@ export default function MyAppointmentsPage() {
                               setConfirmCancelId(appt.id);
                               setActionError('');
                             }}
-                            className="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+                            className="rounded-xl border border-rose-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50"
                           >
-                            Cancel
+                            Cancel appointment
                           </button>
                         )}
                       </div>
@@ -360,7 +360,7 @@ export default function MyAppointmentsPage() {
                   type="button"
                   onClick={() => handlePageChange(page - 1)}
                   disabled={page <= 1}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Previous
                 </button>
@@ -368,7 +368,7 @@ export default function MyAppointmentsPage() {
                   type="button"
                   onClick={() => handlePageChange(page + 1)}
                   disabled={page >= pagination.totalPages}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
                 </button>

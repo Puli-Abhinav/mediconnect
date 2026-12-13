@@ -32,8 +32,11 @@ export function setUnauthorizedHandler(handler) {
   unauthorizedHandler = handler;
 }
 
+const rawApiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const apiBaseUrl = rawApiUrl.trim().replace(/\/+$/, '');
+
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
+  baseURL: apiBaseUrl,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -51,13 +54,16 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error?.response?.status;
+    const errorCode = error?.response?.data?.error?.code;
     const requestUrl = error?.config?.url || '';
     const isLoginRequest = requestUrl.endsWith('/auth/login');
+    const isDeactivated = status === 403 && errorCode === 'ACCOUNT_DEACTIVATED';
 
-    if (status === 401 && !isLoginRequest) {
+    if ((status === 401 || isDeactivated) && !isLoginRequest) {
       clearStoredToken();
+      const message = isDeactivated ? 'Account is deactivated' : null;
       if (unauthorizedHandler) {
-        unauthorizedHandler();
+        unauthorizedHandler(message);
       } else if (window.location.pathname !== '/login') {
         window.location.assign('/login');
       }

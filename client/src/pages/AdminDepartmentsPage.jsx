@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import apiClient from '../api/client';
+import { MedicalCrossShield } from '../components/MedicalIllustrations';
 import { formatIstTimestamp } from '../utils/istDate';
 
 function validateDepartmentInput(name) {
@@ -13,7 +14,10 @@ function validateDepartmentInput(name) {
 
 function extractApiErrorMessage(err, fallbackMessage) {
   const apiError = err?.response?.data?.error;
-  if (apiError?.code === 'DUPLICATE_DEPARTMENT' || err?.response?.status === 409) {
+  if (
+    apiError?.code === 'DUPLICATE_DEPARTMENT' ||
+    err?.response?.status === 409
+  ) {
     return apiError?.message || 'A department with this name already exists.';
   }
   if (apiError?.details?.length) {
@@ -183,31 +187,33 @@ export default function AdminDepartmentsPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:py-8">
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-block rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold tracking-wide text-sky-800 uppercase">
-            Admin
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold tracking-wide text-indigo-800 ring-1 ring-indigo-200 uppercase">
+            <MedicalCrossShield className="h-3.5 w-3.5" />
+            Hospital Setup
           </span>
           <Link
             to="/admin"
-            className="text-sm font-medium text-sky-600 hover:text-sky-700 hover:underline"
+            className="text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline"
           >
             Back to dashboard
           </Link>
         </div>
 
-        <h1 className="mt-3 text-2xl font-bold text-slate-900">
+        <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           Hospital Departments
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Create and manage clinical departments available for doctor profiles and appointment booking.
+          Create and manage clinical departments available for doctor profiles
+          and appointment booking.
         </p>
 
         {statusMessage && (
           <div
             role="status"
-            className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+            className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
           >
             {statusMessage}
           </div>
@@ -215,11 +221,11 @@ export default function AdminDepartmentsPage() {
 
         <section
           aria-labelledby="create-department-heading"
-          className="mt-6 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5"
+          className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-5"
         >
           <h2
             id="create-department-heading"
-            className="text-base font-semibold text-slate-900"
+            className="font-display text-base font-bold text-slate-900"
           >
             Add New Department
           </h2>
@@ -227,7 +233,7 @@ export default function AdminDepartmentsPage() {
           {createError && (
             <div
               role="alert"
-              className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
             >
               {createError}
             </div>
@@ -254,7 +260,7 @@ export default function AdminDepartmentsPage() {
                   value={createName}
                   onChange={(e) => setCreateName(e.target.value)}
                   placeholder="e.g., Cardiology"
-                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                  className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                 />
               </div>
 
@@ -273,7 +279,7 @@ export default function AdminDepartmentsPage() {
                   value={createDescription}
                   onChange={(e) => setCreateDescription(e.target.value)}
                   placeholder="Heart and vascular care"
-                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                  className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                 />
               </div>
             </div>
@@ -282,7 +288,7 @@ export default function AdminDepartmentsPage() {
               <button
                 type="submit"
                 disabled={creating}
-                className="w-full rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                className="w-full rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
                 {creating ? 'Creating...' : 'Create Department'}
               </button>
@@ -297,12 +303,12 @@ export default function AdminDepartmentsPage() {
           <div className="flex items-center justify-between gap-2">
             <h2
               id="departments-list-heading"
-              className="text-base font-semibold text-slate-900"
+              className="font-display text-base font-bold text-slate-900"
             >
               Existing Departments
             </h2>
             {!loading && !loadError && (
-              <span className="text-xs font-medium text-slate-500">
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-600">
                 {departments.length}{' '}
                 {departments.length === 1 ? 'department' : 'departments'}
               </span>
@@ -310,7 +316,7 @@ export default function AdminDepartmentsPage() {
           </div>
 
           {loading && (
-            <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
+            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
               Loading departments...
             </div>
           )}
@@ -318,13 +324,13 @@ export default function AdminDepartmentsPage() {
           {!loading && loadError && (
             <div
               role="alert"
-              className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+              className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
             >
               <p>{loadError}</p>
               <button
                 type="button"
                 onClick={handleRetry}
-                className="mt-3 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
+                className="mt-3 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
               >
                 Try again
               </button>
@@ -332,13 +338,14 @@ export default function AdminDepartmentsPage() {
           )}
 
           {!loading && !loadError && departments.length === 0 && (
-            <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
-              No departments found. Use the form above to add your first hospital department.
+            <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center text-sm text-slate-600">
+              No departments found. Use the form above to add your first
+              hospital department.
             </div>
           )}
 
           {!loading && !loadError && departments.length > 0 && (
-            <ul className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200">
+            <ul className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200">
               {departments.map((dept) => {
                 const isEditing = editingId === dept.id;
 
@@ -353,7 +360,7 @@ export default function AdminDepartmentsPage() {
                         {editError && (
                           <div
                             role="alert"
-                            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                            className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
                           >
                             {editError}
                           </div>
@@ -363,7 +370,7 @@ export default function AdminDepartmentsPage() {
                           <div>
                             <label
                               htmlFor={`edit-dept-name-${dept.id}`}
-                              className="block text-xs font-medium text-slate-700"
+                              className="block text-xs font-semibold text-slate-700"
                             >
                               Department Name
                             </label>
@@ -373,14 +380,14 @@ export default function AdminDepartmentsPage() {
                               required
                               value={editName}
                               onChange={(e) => setEditName(e.target.value)}
-                              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                              className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                             />
                           </div>
 
                           <div>
                             <label
                               htmlFor={`edit-dept-desc-${dept.id}`}
-                              className="block text-xs font-medium text-slate-700"
+                              className="block text-xs font-semibold text-slate-700"
                             >
                               Description
                             </label>
@@ -392,7 +399,7 @@ export default function AdminDepartmentsPage() {
                                 setEditDescription(e.target.value)
                               }
                               placeholder="Optional description"
-                              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                              className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                             />
                           </div>
                         </div>
@@ -402,14 +409,14 @@ export default function AdminDepartmentsPage() {
                             type="button"
                             onClick={cancelEditing}
                             disabled={savingEdit}
-                            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 sm:text-sm"
+                            className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 sm:text-sm"
                           >
                             Cancel
                           </button>
                           <button
                             type="submit"
                             disabled={savingEdit}
-                            className="rounded-lg bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+                            className="rounded-xl bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
                           >
                             {savingEdit ? 'Saving...' : 'Save changes'}
                           </button>
@@ -418,14 +425,14 @@ export default function AdminDepartmentsPage() {
                     ) : (
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0 flex-1">
-                          <h3 className="text-base font-semibold text-slate-900 break-words">
+                          <h3 className="font-display text-base font-bold text-slate-900 break-words">
                             {dept.name}
                           </h3>
                           <p className="mt-1 text-sm text-slate-600 break-words">
                             {dept.description || 'No description provided.'}
                           </p>
                           {dept.createdAt && (
-                            <p className="mt-1.5 text-xs text-slate-400">
+                            <p className="mt-1.5 font-mono text-xs text-slate-400">
                               Created {formatIstTimestamp(dept.createdAt)}
                             </p>
                           )}
@@ -434,7 +441,7 @@ export default function AdminDepartmentsPage() {
                         <button
                           type="button"
                           onClick={() => startEditing(dept)}
-                          className="self-start rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 sm:text-sm"
+                          className="self-start rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 sm:text-sm"
                         >
                           Edit
                         </button>

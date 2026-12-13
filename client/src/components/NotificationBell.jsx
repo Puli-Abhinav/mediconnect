@@ -145,7 +145,7 @@ export default function NotificationBell() {
         aria-label="Notifications"
         aria-expanded={open}
         aria-haspopup="menu"
-        className="relative inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500"
+        className="relative inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition-colors hover:border-teal-300 hover:bg-teal-50/50 hover:text-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -166,7 +166,7 @@ export default function NotificationBell() {
         {unreadCount > 0 && (
           <span
             aria-label={`${unreadCount} unread notifications`}
-            className="absolute -top-1.5 -right-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white"
+            className="absolute -top-1.5 -right-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white ring-2 ring-white"
           >
             {badgeText}
           </span>
@@ -177,20 +177,20 @@ export default function NotificationBell() {
         <div
           role="menu"
           aria-label="Recent notifications"
-          className="absolute right-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white shadow-lg sm:w-80"
+          className="absolute right-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:w-80"
         >
-          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2.5">
-            <span className="text-sm font-semibold text-slate-900">
-              Notifications
+          <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/70 px-4 py-3">
+            <span className="font-display text-sm font-semibold text-slate-900">
+              Clinical Alerts
             </span>
             {unreadCount > 0 && (
-              <span className="text-xs font-medium text-sky-700">
+              <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[11px] font-semibold text-teal-800">
                 {unreadCount} unread
               </span>
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
             {loading && (
               <p className="px-4 py-6 text-center text-xs text-slate-500">
                 Loading notifications...
@@ -198,7 +198,7 @@ export default function NotificationBell() {
             )}
 
             {!loading && error && (
-              <p className="px-4 py-4 text-center text-xs text-red-600">
+              <p className="px-4 py-4 text-center text-xs text-rose-600">
                 {error}
               </p>
             )}
@@ -218,12 +218,12 @@ export default function NotificationBell() {
                   role="menuitem"
                   onClick={() => handleNotificationClick(item)}
                   className={`flex w-full items-start gap-2.5 px-4 py-3 text-left transition-colors hover:bg-slate-50 ${
-                    item.isRead ? 'bg-white' : 'bg-sky-50/50'
+                    item.isRead ? 'bg-white' : 'bg-teal-50/60'
                   }`}
                 >
                   <span
                     className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                      item.isRead ? 'bg-transparent' : 'bg-sky-600'
+                      item.isRead ? 'bg-transparent' : 'bg-teal-600'
                     }`}
                     aria-hidden="true"
                   />
@@ -237,7 +237,7 @@ export default function NotificationBell() {
                     >
                       {item.message}
                     </p>
-                    <p className="mt-1 text-[11px] text-slate-400">
+                    <p className="mt-1 font-mono text-[11px] text-slate-400">
                       {formatRelativeTime(item.createdAt)}
                     </p>
                   </div>
@@ -245,13 +245,13 @@ export default function NotificationBell() {
               ))}
           </div>
 
-          <div className="border-t border-slate-200 px-4 py-2 text-center">
+          <div className="border-t border-slate-200 bg-slate-50/70 px-4 py-2.5 text-center">
             <Link
               to="/notifications"
               onClick={() => setOpen(false)}
-              className="text-xs font-semibold text-sky-600 hover:text-sky-700 hover:underline"
+              className="text-xs font-semibold text-teal-700 hover:text-teal-800 hover:underline"
             >
-              View all
+              View all notifications →
             </Link>
           </div>
         </div>

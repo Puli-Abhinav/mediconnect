@@ -5,14 +5,14 @@ const {
   isValidCalendarDate,
   isSlotInPast,
 } = require('../utils/slots');
-const { sendZodValidationError } = require('../utils/validation');
+const { MAX_PG_INT, sendZodValidationError } = require('../utils/validation');
 
 const getDoctorSlotsSchema = z.object({
   doctorId: z
     .string({ error: 'Doctor ID is required' })
     .regex(/^\d+$/, 'Doctor ID must be a positive integer')
     .transform(Number)
-    .refine((n) => Number.isSafeInteger(n) && n > 0, {
+    .refine((n) => Number.isSafeInteger(n) && n > 0 && n <= MAX_PG_INT, {
       message: 'Doctor ID must be a positive integer',
     }),
   date: z
