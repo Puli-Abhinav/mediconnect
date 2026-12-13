@@ -34,7 +34,7 @@ async function authenticate(req, res, next) {
 
     let payload;
     try {
-      payload = jwt.verify(parts[1], jwtSecret);
+      payload = jwt.verify(parts[1], jwtSecret, { algorithms: ['HS256'] });
     } catch (err) {
       if (
         err instanceof jwt.JsonWebTokenError ||

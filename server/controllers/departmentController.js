@@ -1,5 +1,13 @@
 const { z } = require('zod');
 const departmentsDb = require('../db/departments');
+const { auditSafely } = require('../utils/audit');
+const {
+  MAX_PG_INT,
+  sendValidationError,
+  sendZodValidationError,
+  getBodyObject,
+  parsePositiveInt,
+} = require('../utils/validation');
 
 const createDepartmentSchema = z.object({
   name: z
@@ -36,26 +44,6 @@ const updateDepartmentSchema = z
     }
   );
 
-function sendValidationError(res, details) {
-  return res.status(400).json({
-    error: {
-      code: 'VALIDATION_ERROR',
-      message: 'Validation failed',
-      details,
-    },
-  });
-}
-
-function sendZodValidationError(res, zodError) {
-  return sendValidationError(
-    res,
-    zodError.issues.map((issue) => ({
-      field: issue.path.join('.') || 'body',
-      message: issue.message,
-    }))
-  );
-}
-
 function sendDuplicateDepartment(res) {
   return res.status(409).json({
     error: {
@@ -63,27 +51,6 @@ function sendDuplicateDepartment(res) {
       message: 'A department with this name already exists',
     },
   });
-}
-
-function parsePositiveIntId(rawId) {
-  if (typeof rawId !== 'string' || !/^\d+$/.test(rawId)) {
-    return null;
-  }
-  const parsed = Number(rawId);
-  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
-    return null;
-  }
-  return parsed;
-}
-
-function getBodyObject(req) {
-  if (req.body === undefined) {
-    return {};
-  }
-  if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
-    return null;
-  }
-  return req.body;
 }
 
 /**
@@ -127,6 +94,14 @@ async function createDepartment(req, res, next) {
       description: description ?? null,
     });
 
+    await auditSafely({
+      userId: req.user.id,
+      action: 'DEPARTMENT_CREATED',
+      resourceType: 'DEPARTMENT',
+      resourceId: department.id,
+      outcome: 'SUCCESS',
+    });
+
     return res.status(201).json({ department });
   } catch (err) {
     if (err && err.code === '23505') {
@@ -141,7 +116,7 @@ async function createDepartment(req, res, next) {
  */
 async function updateDepartment(req, res, next) {
   try {
-    const departmentId = parsePositiveIntId(req.params.id);
+    const departmentId = parsePositiveInt(req.params.id, MAX_PG_INT);
     if (!departmentId) {
       return sendValidationError(res, [
         { field: 'id', message: 'Department id must be a positive integer' },
@@ -192,6 +167,14 @@ async function updateDepartment(req, res, next) {
         },
       });
     }
+
+    await auditSafely({
+      userId: req.user.id,
+      action: 'DEPARTMENT_UPDATED',
+      resourceType: 'DEPARTMENT',
+      resourceId: department.id,
+      outcome: 'SUCCESS',
+    });
 
     return res.status(200).json({ department });
   } catch (err) {

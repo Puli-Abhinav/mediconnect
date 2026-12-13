@@ -16,6 +16,7 @@ const userCredentialFields = {
   email: z
     .string({ error: 'Email is required' })
     .trim()
+    .max(254, 'Email must be at most 254 characters')
     .email('Invalid email format')
     .toLowerCase(),
   password: z

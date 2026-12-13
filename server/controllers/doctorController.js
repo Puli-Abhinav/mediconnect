@@ -1,34 +1,17 @@
 const { z } = require('zod');
 const bcrypt = require('bcryptjs');
 const doctorsDb = require('../db/doctors');
+const { auditSafely } = require('../utils/audit');
 const {
   BCRYPT_SALT_ROUNDS,
+  MAX_PG_INT,
   userCredentialFields,
   sendValidationError,
   sendZodValidationError,
   getBodyObject,
+  parsePositiveInt,
+  parsePaginationParams,
 } = require('../utils/validation');
-
-const DEFAULT_PAGE = 1;
-const DEFAULT_LIMIT = 10;
-const MAX_PAGE_LIMIT = 50;
-const MAX_PG_INT = 2147483647;
-const MAX_SAFE_PAGE = Math.floor(Number.MAX_SAFE_INTEGER / MAX_PAGE_LIMIT);
-
-function parsePositiveIntParam(rawValue, max = MAX_PG_INT) {
-  if (typeof rawValue !== 'string') {
-    return null;
-  }
-  const trimmed = rawValue.trim();
-  if (!/^\d+$/.test(trimmed)) {
-    return null;
-  }
-  const parsed = Number(trimmed);
-  if (!Number.isSafeInteger(parsed) || parsed < 1 || (max !== null && parsed > max)) {
-    return null;
-  }
-  return parsed;
-}
 
 // Unknown keys (such as "role") are stripped by default; role is always DOCTOR.
 const createDoctorSchema = z.object({
@@ -36,7 +19,8 @@ const createDoctorSchema = z.object({
   departmentId: z
     .number({ error: 'Department ID is required' })
     .int('Department ID must be a positive integer')
-    .positive('Department ID must be a positive integer'),
+    .positive('Department ID must be a positive integer')
+    .max(MAX_PG_INT, 'Department ID is invalid'),
   qualification: z
     .string({ error: 'Qualification is required' })
     .trim()
@@ -88,6 +72,14 @@ async function createDoctor(req, res, next) {
       experienceYears,
     });
 
+    await auditSafely({
+      userId: req.user.id,
+      action: 'DOCTOR_CREATED',
+      resourceType: 'DOCTOR',
+      resourceId: doctor.id,
+      outcome: 'SUCCESS',
+    });
+
     return res.status(201).json({ doctor });
   } catch (err) {
     if (err && err.code === '23505') {
@@ -117,7 +109,7 @@ async function createDoctor(req, res, next) {
  */
 async function listDoctors(req, res, next) {
   try {
-    const details = [];
+    const { page, limit, details } = parsePaginationParams(req.query);
 
     const hasSearch = req.query.search !== undefined;
     const rawSearch = hasSearch ? req.query.search : req.query.q;
@@ -135,38 +127,12 @@ async function listDoctors(req, res, next) {
 
     let departmentId = null;
     if (req.query.departmentId !== undefined) {
-      departmentId = parsePositiveIntParam(req.query.departmentId, MAX_PG_INT);
+      departmentId = parsePositiveInt(req.query.departmentId, MAX_PG_INT);
       if (departmentId === null) {
         details.push({
           field: 'departmentId',
           message: 'departmentId must be a positive integer',
         });
-      }
-    }
-
-    let page = DEFAULT_PAGE;
-    if (req.query.page !== undefined) {
-      const parsedPage = parsePositiveIntParam(req.query.page, MAX_SAFE_PAGE);
-      if (parsedPage === null) {
-        details.push({
-          field: 'page',
-          message: 'page must be a positive integer',
-        });
-      } else {
-        page = parsedPage;
-      }
-    }
-
-    let limit = DEFAULT_LIMIT;
-    if (req.query.limit !== undefined) {
-      const parsedLimit = parsePositiveIntParam(req.query.limit, null);
-      if (parsedLimit === null) {
-        details.push({
-          field: 'limit',
-          message: 'limit must be a positive integer',
-        });
-      } else {
-        limit = Math.min(parsedLimit, MAX_PAGE_LIMIT);
       }
     }
 

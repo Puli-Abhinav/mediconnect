@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import apiClient from '../api/client';
 import { NOTIFICATIONS_UPDATED_EVENT } from '../components/NotificationBell';
 import { useAuth } from '../hooks/useAuth';
-import { formatRelativeTime } from '../utils/istDate';
+import { formatIstTimestamp, formatRelativeTime } from '../utils/istDate';
 import { getDashboardPath } from '../utils/roleRedirect';
 
 const PAGE_LIMIT = 10;
@@ -132,22 +132,22 @@ export default function NotificationsPage() {
   const totalPagesDisplay = Math.max(pagination.totalPages || 0, 1);
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:py-8">
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="inline-block rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold tracking-wide text-sky-800 uppercase">
-              Notifications
+            <span className="inline-block rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold tracking-wide text-teal-800 ring-1 ring-teal-200 uppercase">
+              Clinical Activity Feed
             </span>
             {unreadCount > 0 && (
-              <span className="inline-block rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">
+              <span className="inline-block rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-800 ring-1 ring-rose-200">
                 {unreadCount} unread
               </span>
             )}
           </div>
           <Link
             to={dashboardPath}
-            className="text-sm font-medium text-sky-600 hover:text-sky-700 hover:underline"
+            className="text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline"
           >
             Back to dashboard
           </Link>
@@ -155,7 +155,7 @@ export default function NotificationsPage() {
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
               All Notifications
             </h1>
             <p className="mt-1 text-sm text-slate-600">
@@ -167,7 +167,7 @@ export default function NotificationsPage() {
             type="button"
             onClick={handleMarkAllOnPageAsRead}
             disabled={unreadOnPageCount === 0 || markingAll || loading}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
           >
             {markingAll ? 'Marking...' : 'Mark all on this page as read'}
           </button>
@@ -176,14 +176,14 @@ export default function NotificationsPage() {
         {actionError && (
           <div
             role="alert"
-            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
           >
             {actionError}
           </div>
         )}
 
         {loading && (
-          <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
+          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-600">
             Loading notifications...
           </div>
         )}
@@ -191,13 +191,13 @@ export default function NotificationsPage() {
         {!loading && error && (
           <div
             role="alert"
-            className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
           >
             <p>{error}</p>
             <button
               type="button"
               onClick={handleRetry}
-              className="mt-3 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
+              className="mt-3 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
             >
               Try again
             </button>
@@ -205,14 +205,14 @@ export default function NotificationsPage() {
         )}
 
         {!loading && !error && notifications.length === 0 && (
-          <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
+          <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-10 text-center text-sm text-slate-600">
             No notifications yet.
           </div>
         )}
 
         {!loading && !error && notifications.length > 0 && (
           <>
-            <div className="mt-6 divide-y divide-slate-200 rounded-xl border border-slate-200 overflow-hidden">
+            <div className="mt-6 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200">
               {notifications.map((item) => (
                 <button
                   key={item.id}
@@ -221,12 +221,12 @@ export default function NotificationsPage() {
                   className={`flex w-full items-start gap-3 p-4 text-left transition-colors ${
                     item.isRead
                       ? 'bg-white hover:bg-slate-50/70'
-                      : 'bg-sky-50/60 hover:bg-sky-50'
+                      : 'bg-teal-50/50 hover:bg-teal-50/80'
                   }`}
                 >
                   <span
                     className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
-                      item.isRead ? 'bg-slate-200' : 'bg-sky-600'
+                      item.isRead ? 'bg-slate-200' : 'bg-teal-600'
                     }`}
                     aria-hidden="true"
                   />
@@ -235,15 +235,19 @@ export default function NotificationsPage() {
                       <span className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
                         {item.type.replace(/_/g, ' ')}
                       </span>
-                      <span className="text-xs text-slate-500">
-                        {formatRelativeTime(item.createdAt)}
+                      <span
+                        title={formatIstTimestamp(item.createdAt)}
+                        className="font-mono text-xs text-slate-500"
+                      >
+                        {formatIstTimestamp(item.createdAt) ||
+                          formatRelativeTime(item.createdAt)}
                       </span>
                     </div>
                     <p
                       className={`mt-1 text-sm break-words ${
                         item.isRead
                           ? 'text-slate-600'
-                          : 'font-medium text-slate-900'
+                          : 'font-semibold text-slate-900'
                       }`}
                     >
                       {item.message}
@@ -262,7 +266,7 @@ export default function NotificationsPage() {
                   type="button"
                   onClick={() => handlePageChange(page - 1)}
                   disabled={page <= 1}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Previous
                 </button>
@@ -270,7 +274,7 @@ export default function NotificationsPage() {
                   type="button"
                   onClick={() => handlePageChange(page + 1)}
                   disabled={page >= pagination.totalPages}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
                 </button>

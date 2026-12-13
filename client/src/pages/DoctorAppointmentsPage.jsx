@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import apiClient from '../api/client';
+import { DoctorBadgeIcon } from '../components/MedicalIllustrations';
 import { NOTIFICATIONS_UPDATED_EVENT } from '../components/NotificationBell';
 
 const PAGE_LIMIT = 10;
@@ -12,9 +13,9 @@ const STATUS_TABS = [
 ];
 
 const STATUS_BADGE_CLASSES = {
-  BOOKED: 'bg-sky-100 text-sky-800',
-  COMPLETED: 'bg-emerald-100 text-emerald-800',
-  CANCELLED: 'bg-rose-100 text-rose-800',
+  BOOKED: 'bg-sky-50 text-sky-800 ring-1 ring-sky-200',
+  COMPLETED: 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200',
+  CANCELLED: 'bg-rose-50 text-rose-800 ring-1 ring-rose-200',
 };
 
 export default function DoctorAppointmentsPage() {
@@ -130,26 +131,27 @@ export default function DoctorAppointmentsPage() {
   const totalPagesDisplay = Math.max(pagination.totalPages || 0, 1);
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:py-8">
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-block rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold tracking-wide text-sky-800 uppercase">
-            Doctor
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold tracking-wide text-teal-800 ring-1 ring-teal-200 uppercase">
+            <DoctorBadgeIcon className="h-3.5 w-3.5" />
+            Consultation Queue
           </span>
           <Link
             to="/doctor"
-            className="text-sm font-medium text-sky-600 hover:text-sky-700 hover:underline"
+            className="text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline"
           >
             Back to dashboard
           </Link>
         </div>
 
-        <h1 className="mt-3 text-2xl font-bold text-slate-900">
+        <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           My Appointments
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Manage upcoming consultations and add clinical records for completed
-          visits.
+          Manage upcoming consultations and write clinical records &amp;
+          prescriptions for completed visits.
         </p>
 
         <div
@@ -166,9 +168,9 @@ export default function DoctorAppointmentsPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleStatusChange(tab.value)}
-                className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                   active
-                    ? 'bg-sky-600 text-white'
+                    ? 'bg-teal-700 text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
@@ -181,14 +183,16 @@ export default function DoctorAppointmentsPage() {
         {completedApptId && (
           <div
             role="status"
-            className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+            className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
           >
-            <span>Appointment marked as completed.</span>
+            <span className="font-medium">
+              Appointment marked as completed.
+            </span>
             <Link
               to={`/doctor/appointments/${completedApptId}/record`}
-              className="font-semibold text-emerald-800 underline hover:text-emerald-950"
+              className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
             >
-              Add record
+              Write Prescription
             </Link>
           </div>
         )}
@@ -196,14 +200,14 @@ export default function DoctorAppointmentsPage() {
         {actionError && (
           <div
             role="alert"
-            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
           >
             {actionError}
           </div>
         )}
 
         {loading && (
-          <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
+          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-600">
             Loading appointments...
           </div>
         )}
@@ -211,13 +215,13 @@ export default function DoctorAppointmentsPage() {
         {!loading && error && (
           <div
             role="alert"
-            className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
           >
             <p>{error}</p>
             <button
               type="button"
               onClick={handleRetry}
-              className="mt-3 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
+              className="mt-3 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
             >
               Try again
             </button>
@@ -225,7 +229,7 @@ export default function DoctorAppointmentsPage() {
         )}
 
         {!loading && !error && appointments.length === 0 && (
-          <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
+          <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-10 text-center text-sm text-slate-600">
             No appointments found in this status.
           </div>
         )}
@@ -236,7 +240,7 @@ export default function DoctorAppointmentsPage() {
               {appointments.map((appt) => {
                 const badgeClass =
                   STATUS_BADGE_CLASSES[appt.status] ||
-                  'bg-slate-100 text-slate-800';
+                  'bg-slate-100 text-slate-800 ring-1 ring-slate-200';
                 const isBooked = appt.status === 'BOOKED';
                 const isCompleted = appt.status === 'COMPLETED';
                 const isConfirming = confirmCompleteId === appt.id;
@@ -245,16 +249,21 @@ export default function DoctorAppointmentsPage() {
                 return (
                   <article
                     key={appt.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-4"
+                    className="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 transition-colors hover:border-teal-300"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <h2 className="text-base font-semibold text-slate-900">
+                        <h2 className="font-display text-base font-bold text-slate-900">
                           {appt.patientName}
                         </h2>
-                        <p className="text-sm text-slate-600">
-                          {appt.date} • {appt.timeSlot} IST
-                        </p>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                          <span className="rounded-lg bg-white px-2.5 py-1 font-mono text-xs font-medium text-slate-700 ring-1 ring-slate-200">
+                            {appt.date} • {appt.timeSlot} IST
+                          </span>
+                          <span className="font-mono text-xs text-slate-500">
+                            #{appt.id}
+                          </span>
+                        </div>
                       </div>
                       <span
                         className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeClass}`}
@@ -264,24 +273,26 @@ export default function DoctorAppointmentsPage() {
                     </div>
 
                     {appt.reason && (
-                      <p className="mt-2 text-sm text-slate-600">
-                        <span className="text-slate-500">Reason: </span>
-                        {appt.reason}
-                      </p>
+                      <div className="mt-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700">
+                        <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                          Reason:{' '}
+                        </span>
+                        <span>{appt.reason}</span>
+                      </div>
                     )}
 
                     {isBooked && (
                       <div className="mt-4 border-t border-slate-200 pt-3">
                         {isConfirming ? (
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-medium text-slate-700">
+                            <span className="text-xs font-semibold text-slate-700">
                               Mark as completed?
                             </span>
                             <button
                               type="button"
                               disabled={isCompleting}
                               onClick={() => handleConfirmComplete(appt.id)}
-                              className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                              className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
                             >
                               {isCompleting ? 'Completing...' : 'Yes, complete'}
                             </button>
@@ -289,7 +300,7 @@ export default function DoctorAppointmentsPage() {
                               type="button"
                               disabled={isCompleting}
                               onClick={() => setConfirmCompleteId(null)}
-                              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                              className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
                             >
                               Cancel
                             </button>
@@ -301,7 +312,7 @@ export default function DoctorAppointmentsPage() {
                               setConfirmCompleteId(appt.id);
                               setActionError('');
                             }}
-                            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                            className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
                           >
                             Mark completed
                           </button>
@@ -313,9 +324,9 @@ export default function DoctorAppointmentsPage() {
                       <div className="mt-4 border-t border-slate-200 pt-3">
                         <Link
                           to={`/doctor/appointments/${appt.id}/record`}
-                          className="inline-block rounded-lg bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
+                          className="inline-block rounded-xl bg-teal-700 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800"
                         >
-                          Add record
+                          Write Prescription
                         </Link>
                       </div>
                     )}
@@ -333,7 +344,7 @@ export default function DoctorAppointmentsPage() {
                   type="button"
                   onClick={() => handlePageChange(page - 1)}
                   disabled={page <= 1}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Previous
                 </button>
@@ -341,7 +352,7 @@ export default function DoctorAppointmentsPage() {
                   type="button"
                   onClick={() => handlePageChange(page + 1)}
                   disabled={page >= pagination.totalPages}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
                 </button>

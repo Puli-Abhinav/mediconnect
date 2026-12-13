@@ -10,16 +10,76 @@ const recordRoutes = require('./routes/records');
 const notificationRoutes = require('./routes/notifications');
 const adminRoutes = require('./routes/admin');
 
+function normalizeOrigin(rawOrigin) {
+  return rawOrigin.trim().replace(/\/+$/, '');
+}
+
+function getAllowedOrigins() {
+  const raw = process.env.CLIENT_ORIGIN;
+  if (raw && raw.trim()) {
+    return raw
+      .split(',')
+      .map(normalizeOrigin)
+      .filter((origin) => origin && origin !== '*');
+  }
+  if (process.env.NODE_ENV === 'production') {
+    return [];
+  }
+  return ['http://localhost:5173'];
+}
+
+function buildCorsOptions() {
+  const allowedOrigins = new Set(getAllowedOrigins());
+  return {
+    origin(origin, callback) {
+      // Allow same-origin / non-browser requests (no Origin header).
+      if (!origin) {
+        return callback(null, true);
+      }
+      const normalized = normalizeOrigin(origin);
+      if (allowedOrigins.has(normalized)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  };
+}
+
+function validateProductionConfig() {
+  if (process.env.NODE_ENV === 'production') {
+    if (!process.env.JWT_SECRET || !process.env.JWT_SECRET.trim()) {
+      throw new Error('JWT_SECRET environment variable is required in production');
+    }
+  }
+}
+
+validateProductionConfig();
+
+function securityHeaders(req, res, next) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-DNS-Prefetch-Control', 'off');
+  res.setHeader('X-Download-Options', 'noopen');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=15552000; includeSubDomains');
+  }
+  next();
+}
+
 // Create the Express app instance separately from index.js so Supertest can test routes without starting a live server.
 const app = express();
 
-app.use(express.json());
-app.use(
-  cors({
-    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
-    credentials: true,
-  })
-);
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+app.use(securityHeaders);
+app.use(express.json({ limit: '100kb' }));
+app.use(cors(buildCorsOptions()));
 
 // Expose a lightweight health-check endpoint so CI/CD pipelines and monitors can verify the service is responsive.
 app.get('/api/health', (req, res) => {
@@ -35,8 +95,27 @@ app.use('/api/records', recordRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
 
+app.use((req, res) => {
+  res.status(404).json({
+    error: {
+      code: 'NOT_FOUND',
+      message: 'Route not found',
+    },
+  });
+});
+
 // Handle malformed JSON request bodies and unexpected server errors with a consistent JSON shape.
+// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
+  if (err && (err.type === 'entity.too.large' || err.status === 413)) {
+    return res.status(413).json({
+      error: {
+        code: 'PAYLOAD_TOO_LARGE',
+        message: 'Request body exceeds maximum allowed size',
+      },
+    });
+  }
+
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({
       error: {
@@ -59,3 +138,5 @@ app.use((err, req, res, next) => {
 
 // Export the configured app so index.js can start it and test suites can invoke it directly.
 module.exports = app;
+module.exports.buildCorsOptions = buildCorsOptions;
+module.exports.validateProductionConfig = validateProductionConfig;

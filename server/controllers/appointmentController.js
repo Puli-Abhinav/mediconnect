@@ -51,6 +51,7 @@ const createAppointmentSchema = z.object({
   reason: z
     .string({ error: 'Reason must be a string' })
     .trim()
+    .max(500, 'Reason must be at most 500 characters')
     .nullable()
     .optional(),
 });
@@ -182,6 +183,13 @@ async function createAppointment(req, res, next) {
     });
 
     const createdRecord = await appointmentsDb.findAppointmentById(appointment.id).catch(() => null);
+    await auditSafely({
+      userId: req.user.id,
+      action: 'APPOINTMENT_BOOKED',
+      resourceType: 'APPOINTMENT',
+      resourceId: appointment.id,
+      outcome: 'SUCCESS',
+    });
     await notifySafely({
       userId: req.user.id,
       type: 'APPOINTMENT_BOOKED',
@@ -374,6 +382,14 @@ async function completeAppointment(req, res, next) {
         'Only BOOKED appointments can be marked as completed'
       );
     }
+
+    await auditSafely({
+      userId: req.user.id,
+      action: 'APPOINTMENT_COMPLETED',
+      resourceType: 'APPOINTMENT',
+      resourceId: updated.id,
+      outcome: 'SUCCESS',
+    });
 
     await notifySafely({
       userId: updated.patientId,
